@@ -1,0 +1,2 @@
+.* @eonmun/engineering
+^(CODEOWNERS|\.forgejo/.*|\.github/.*|AGENTS\.md|\.agents/.*)$ @ncrmro

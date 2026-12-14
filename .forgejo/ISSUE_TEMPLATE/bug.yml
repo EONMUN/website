@@ -1,0 +1,17 @@
+name: Bug report
+description: Submit a bug report
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected outcome
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification
