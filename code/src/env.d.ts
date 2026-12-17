@@ -19,6 +19,7 @@ type CloudflareEnv = {
 	STRIPE_SECRET_KEY?: string;
 	STRIPE_WEBHOOK_SECRET?: string;
 	R2_BUCKET?: R2Bucket;
+	MCP_AUTH?: D1Database;
 	CONTACT_EMAIL?: string;
 	ENABLE_DEBUG_ERRORS?: string;
 	[key: string]: unknown;

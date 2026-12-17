@@ -1,8 +1,7 @@
 import { getAllArtworks, getAllCollections, getPublishedArtworkImages } from "../db/queries";
 import { getCollectionHref } from "./paths";
 import { SITE_URL } from "../consts";
-import { getPostLastmodTime, getPublishedPostEntries } from "./post-content";
-import { getRuntimeEnv } from "./runtime-env";
+import { getPostLastmodTime, getPublishedPostEntries, type PostContentOptions } from "./post-content";
 
 export interface SitemapEntry {
 	loc: string;
@@ -33,17 +32,21 @@ export function getSiteUrl(site?: URL) {
 	return site ?? new URL(SITE_URL);
 }
 
-export async function getSitemapEntries(site?: URL): Promise<SitemapEntry[]> {
+export async function getSitemapEntries(
+	site?: URL,
+	options?: PostContentOptions,
+): Promise<SitemapEntry[]> {
 	const baseUrl = getSiteUrl(site);
 	const staticEntries = STATIC_PATHS.map((pathname) => ({
 		loc: toAbsoluteUrl(baseUrl, pathname),
 	}));
-	const env = getRuntimeEnv();
+	const env = options?.env ?? (options?.db ? {} : (await import("./runtime-env")).getRuntimeEnv());
+	const db = options?.db;
 	const [artworks, images, posts, collections] = await Promise.all([
-		getAllArtworks(env),
-		getPublishedArtworkImages(env),
-		getPublishedPostEntries(),
-		getAllCollections(env),
+		getAllArtworks(env, db),
+		getPublishedArtworkImages(env, db),
+		getPublishedPostEntries(undefined, options),
+		getAllCollections(env, db),
 	]);
 	const imagesByArtwork = new Map<string, Set<string>>();
 	for (const { slug, url } of images) {

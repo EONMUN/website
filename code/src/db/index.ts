@@ -14,6 +14,7 @@ export type Env = {
 	TURSO_DATABASE_URL?: string;
 	TURSO_AUTH_TOKEN?: string;
 	R2_BUCKET?: R2Bucket;
+	MCP_AUTH?: D1Database;
 	IMAGES?: ImagesBinding;
 	PUBLIC_STRIPE_PUBLISHABLE_KEY?: string;
 	STRIPE_SECRET_KEY?: string;

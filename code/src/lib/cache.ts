@@ -8,6 +8,7 @@ export const CACHE_TAGS = {
 	artworks: "artworks",
 	posts: "posts",
 	sitemap: "sitemap",
+	post: (slug: string) => `post:${slug}`,
 	artwork: (slug: string) => `artwork:${slug}`,
 	collection: (slug: string) => `collection:${slug}`,
 };

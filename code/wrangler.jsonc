@@ -67,5 +67,13 @@
 	],
 	"r2_buckets": [
 		{ "binding": "R2_BUCKET", "bucket_name": "eonmun-production" }
+	],
+	"d1_databases": [
+		{
+			"binding": "MCP_AUTH",
+			"database_name": "eonmun-mcp-auth",
+			"database_id": "145b2314-b478-4518-9a3d-8b215d94552f",
+			"migrations_dir": "migrations/mcp-auth"
+		}
 	]
 }

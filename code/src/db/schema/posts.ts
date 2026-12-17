@@ -28,6 +28,7 @@ export const posts = sqliteTable(
 		publishedAt: integer("published_at", { mode: "timestamp" }),
 		scheduledAt: integer("scheduled_at", { mode: "timestamp" }),
 		locale: text("locale").notNull().default("en"),
+		version: integer("version").notNull().default(1),
 		createdAt: integer("created_at", { mode: "timestamp" })
 			.notNull()
 			.$defaultFn(() => new Date()),

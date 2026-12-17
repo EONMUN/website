@@ -169,6 +169,13 @@
       "when": 1794600000000,
       "tag": "0023_pinterest_connection",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1797472000000,
+      "tag": "0024_post_version",
+      "breakpoints": true
     }
   ]
 }

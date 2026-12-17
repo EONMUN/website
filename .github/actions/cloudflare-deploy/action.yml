@@ -125,6 +125,15 @@ runs:
         STRIPE_SECRET_KEY: ${{ inputs.stripe-secret-key }}
       run: bun run scripts/configure-stripe.ts
 
+    - name: Migrate MCP Auth D1 database
+      if: inputs.mode == 'deploy'
+      shell: bash
+      working-directory: code
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-api-token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
+      run: bunx wrangler d1 migrations apply MCP_AUTH --remote
+
     - name: Deploy to Cloudflare (promote)
       if: inputs.mode == 'deploy'
       shell: bash

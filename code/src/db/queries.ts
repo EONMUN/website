@@ -61,20 +61,75 @@ export interface PostWithRelations extends SelectPost {
 	collections: { id: number; slug: string; name: string }[];
 }
 
-function publishedCondition() {
-	const now = new Date();
+export interface PostRowWithSlugs extends SelectPost {
+	artworkSlugs: string[];
+	collectionSlugs: string[];
+}
+
+function publishedCondition(now = new Date()) {
 	return or(
-		isNotNull(posts.publishedAt),
+		and(isNotNull(posts.publishedAt), lte(posts.publishedAt, now)),
 		and(isNotNull(posts.scheduledAt), lte(posts.scheduledAt, now)),
 	);
+}
+
+export async function getAllPostRowsWithSlugs(
+	env: Env,
+	db = getDb(env),
+): Promise<PostRowWithSlugs[]> {
+	const rows = await db
+		.select()
+		.from(posts)
+		.orderBy(desc(posts.publishedAt), desc(posts.updatedAt));
+	if (rows.length === 0) return [];
+
+	const postIds = rows.map((row) => row.id);
+	const [artworkLinks, collectionLinks] = await Promise.all([
+		db
+			.select({
+				postId: postsToArtworks.postId,
+				slug: artworks.slug,
+			})
+			.from(postsToArtworks)
+			.innerJoin(artworks, eq(postsToArtworks.artworkId, artworks.id))
+			.where(inArray(postsToArtworks.postId, postIds)),
+		db
+			.select({
+				postId: postsToCollections.postId,
+				slug: collections.slug,
+			})
+			.from(postsToCollections)
+			.innerJoin(collections, eq(postsToCollections.collectionId, collections.id))
+			.where(inArray(postsToCollections.postId, postIds)),
+	]);
+
+	const artworksByPost = new Map<number, string[]>();
+	for (const link of artworkLinks) {
+		const list = artworksByPost.get(link.postId) ?? [];
+		list.push(link.slug);
+		artworksByPost.set(link.postId, list);
+	}
+	const collectionsByPost = new Map<number, string[]>();
+	for (const link of collectionLinks) {
+		const list = collectionsByPost.get(link.postId) ?? [];
+		list.push(link.slug);
+		collectionsByPost.set(link.postId, list);
+	}
+
+	return rows.map((row) => ({
+		...row,
+		artworkSlugs: artworksByPost.get(row.id) ?? [],
+		collectionSlugs: collectionsByPost.get(row.id) ?? [],
+	}));
 }
 
 export async function getPublishedPosts(
 	env: Env,
 	postType?: PostType,
+	db = getDb(env),
+	now = new Date(),
 ): Promise<SelectPost[]> {
-	const db = getDb(env);
-	const conditions = [publishedCondition()];
+	const conditions = [publishedCondition(now)];
 	if (postType) conditions.push(eq(posts.postType, postType));
 	const rows = await db
 		.select()
@@ -87,17 +142,17 @@ export async function getPublishedPosts(
 export async function getPostBySlug(
 	env: Env,
 	slug: string,
+	db = getDb(env),
+	now = new Date(),
 ): Promise<PostWithRelations | null> {
-	const db = getDb(env);
 	const [post] = await db.select().from(posts).where(eq(posts.slug, slug));
 	if (!post) return null;
 
 	// Only surface published posts. Drafts (no publishedAt, no scheduledAt
 	// in the past) shouldn't be reachable via SSR — admin preview is out
 	// of scope for this worker.
-	const now = new Date();
 	const isPublished =
-		post.publishedAt !== null ||
+		(post.publishedAt !== null && post.publishedAt <= now) ||
 		(post.scheduledAt !== null && post.scheduledAt <= now);
 	if (!isPublished) return null;
 

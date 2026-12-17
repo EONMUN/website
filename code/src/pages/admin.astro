@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
 import AnalyticsPanel from '../components/admin/AnalyticsPanel.astro';
 import CardGrid from '../components/admin/CardGrid.astro';
 import ConsoleSection from '../components/admin/ConsoleSection.astro';
@@ -10,7 +9,7 @@ import MediaCard from '../components/admin/MediaCard.astro';
 import { artworkSaleLabels, artworkSaleStatus } from '../lib/admin-artwork-status';
 import { getAdminDashboard } from '../db/admin';
 import { requireAdminPage } from '../lib/admin-guard';
-import { getPostPublishedDate, isPublishedPost } from '../lib/post-content';
+import { getAllMergedPostEntries, getPostPublishedDate, isPublishedPost } from '../lib/post-content';
 import { getRuntimeEnv } from '../lib/runtime-env';
 
 export const prerender = false;
@@ -27,7 +26,7 @@ const dashboard = await getAdminDashboard(env);
 // public route uses: an unpublished post has no page to open, so its card is
 // not a link. Those rows sort first — they are the ones an editor came to
 // finish.
-const postEntries = await getCollection('posts');
+const postEntries = await getAllMergedPostEntries({ env });
 const posts = postEntries
 	.map((post) => ({
 		slug: post.id,
